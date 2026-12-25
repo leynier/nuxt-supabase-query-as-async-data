@@ -10,19 +10,16 @@ export default defineNuxtModule<ModuleOptions>({
       nuxt: '^3.0.0 || ^4.0.0'
     }
   },
-  defaults: {},
   setup(options, nuxt) {
     const resolver = createResolver(import.meta.url)
 
     // Add plugin that extends the PostgrestBuilder prototype
     addPlugin(resolver.resolve('./runtime/plugin'))
 
-    // Add types
     nuxt.hook('prepare:types', (options) => {
       options.references.push({ path: resolver.resolve('./runtime/types.d.ts') })
     })
     
-    // Transpile runtime
     extendViteConfig((config) => {
       config.optimizeDeps = config.optimizeDeps || {}
       config.optimizeDeps.include = config.optimizeDeps.include || []

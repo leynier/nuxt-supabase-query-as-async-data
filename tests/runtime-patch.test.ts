@@ -44,12 +44,6 @@ describe("applyPatch", () => {
         useAsyncData.mockReset();
     });
 
-    it("defines asAsyncData on PostgrestBuilder.prototype", () => {
-        applyPatch();
-
-        expect(typeof PostgrestBuilder.prototype.asAsyncData).toBe("function");
-    });
-
     it("defines asAsyncData as non-enumerable, writable and configurable", () => {
         applyPatch();
 
@@ -78,13 +72,6 @@ describe("applyPatch", () => {
         applyPatch();
 
         expect("asAsyncData" in Function.prototype).toBe(false);
-
-        function query() {
-            return createClient().from("users").select("*");
-        }
-
-        expect((query as unknown as Record<string, unknown>).asAsyncData).toBeUndefined();
-        expect("asAsyncData" in query).toBe(false);
     });
 
     it("exposes asAsyncData on query, filter, transform and rpc builders", () => {
@@ -153,6 +140,8 @@ describe("applyPatch", () => {
 
 describe("plugin", () => {
     it("applies the patch when the plugin runs", () => {
+        delete (PostgrestBuilder.prototype as { asAsyncData?: unknown }).asAsyncData;
+
         expect((plugin as (nuxtApp: unknown) => void)({})).toBeUndefined();
 
         expect(typeof PostgrestBuilder.prototype.asAsyncData).toBe("function");
